@@ -1,0 +1,205 @@
+
+<div class="workout-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">SAIGIRI FITTRACK</span>
+      <h1>Workout Tracker</h1>
+      <p>Log your training, monitor your strength and stay consistent.</p>
+    </div>
+    <span class="tag">Workout Log</span>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Saved Workouts</span>
+      <strong>{{ history.length }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Current Sets</span>
+      <strong>{{ totalSets }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Current Volume</span>
+      <strong>{{ totalVolume | number:'1.0-1' }} kg</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Personal Records</span>
+      <strong>{{ personalRecords.length }}</strong>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>New Workout</h2>
+
+    <div class="form-grid">
+      <label>
+        Workout Date
+        <input type="date" [(ngModel)]="workoutDate" />
+      </label>
+
+      <label>
+        Duration (minutes)
+        <input type="number" min="1" max="600"
+          [(ngModel)]="durationMinutes" />
+      </label>
+
+      <label>
+        Muscle Group
+        <select [(ngModel)]="selectedMuscle"
+          (ngModelChange)="changeMuscle()">
+          @for (muscle of muscleGroups; track muscle) {
+            <option [value]="muscle">{{ muscle }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Exercise
+        <select [(ngModel)]="selectedExercise">
+          @for (exercise of availableExercises; track exercise) {
+            <option [value]="exercise">{{ exercise }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <button class="secondary-btn" (click)="addExercise()">
+      + Add Exercise
+    </button>
+  </section>
+
+  @for (exercise of exercises; track exercise.name; let i = $index) {
+    <section class="panel exercise-panel">
+      <div class="section-heading">
+        <div>
+          <h2>{{ exercise.name }}</h2>
+          <p>{{ exercise.muscleGroup }}</p>
+        </div>
+        <button class="danger-btn" (click)="removeExercise(i)">
+          Remove
+        </button>
+      </div>
+
+      <div class="set-header">
+        <span>Set</span>
+        <span>Weight (kg)</span>
+        <span>Reps</span>
+        <span></span>
+      </div>
+
+      @for (set of exercise.sets; track $index; let j = $index) {
+        <div class="set-row">
+          <strong>{{ j + 1 }}</strong>
+
+          <input type="number" min="0" max="1000" step="0.5"
+            [(ngModel)]="set.weight"
+            aria-label="Set weight in kilograms" />
+
+          <input type="number" min="1" max="1000"
+            [(ngModel)]="set.reps"
+            aria-label="Set repetitions" />
+
+          <button class="remove-set"
+            (click)="removeSet(exercise, j)"
+            aria-label="Remove set">×</button>
+        </div>
+      }
+
+      <button class="text-btn" (click)="addSet(exercise)">
+        + Add Set
+      </button>
+
+      <div class="suggestion">
+        <strong>Next workout suggestion</strong>
+        <p>{{ progressionSuggestion(exercise.name) }}</p>
+      </div>
+    </section>
+  }
+
+  @if (exercises.length > 0) {
+    <div class="save-bar">
+      <div>
+        <strong>{{ exercises.length }} exercises</strong>
+        <p>{{ totalSets }} sets ·
+          {{ totalVolume | number:'1.0-1' }} kg volume</p>
+      </div>
+
+      <button class="primary-btn"
+        [disabled]="saving"
+        (click)="saveWorkout()">
+        {{ saving ? 'Saving...' : 'Save Workout' }}
+      </button>
+    </div>
+  }
+
+  @if (message) {
+    <p class="success-message" role="status">{{ message }}</p>
+  }
+
+  @if (error) {
+    <p class="error-message" role="alert">{{ error }}</p>
+  }
+
+  <section class="panel history-panel">
+    <div class="section-heading">
+      <div>
+        <h2>Workout History</h2>
+        <p>Your workouts saved in Firebase.</p>
+      </div>
+      <button class="secondary-btn" (click)="loadHistory()">
+        Refresh
+      </button>
+    </div>
+
+    @if (loading) {
+      <p>Loading workouts...</p>
+    } @else if (history.length === 0) {
+      <div class="empty-state">
+        <span>🏋️</span>
+        <p>No workouts saved yet. Start your first session!</p>
+      </div>
+    } @else {
+      @for (workout of history; track workout.id) {
+        <div class="history-item">
+          <div class="history-title">
+            <strong>{{ workout.date }}</strong>
+            <span>{{ workout.durationMinutes }} minutes</span>
+          </div>
+
+          <p>
+            {{ workout.exercises.length }} exercises ·
+            {{ workoutVolume(workout) | number:'1.0-1' }} kg volume
+          </p>
+
+          <div class="exercise-tags">
+            @for (exercise of workout.exercises; track $index) {
+              <span>{{ exercise.name }} ({{ exercise.sets.length }} sets)</span>
+            }
+          </div>
+        </div>
+      }
+    }
+  </section>
+
+  @if (personalRecords.length > 0) {
+    <section class="panel">
+      <h2>🏆 Personal Records</h2>
+      <p class="muted">Heaviest recorded weight per exercise.</p>
+
+      <div class="pr-grid">
+        @for (record of personalRecords; track record.name) {
+          <div class="pr-item">
+            <span>{{ record.name }}</span>
+            <strong>{{ record.weight }} kg</strong>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+</div>
+s

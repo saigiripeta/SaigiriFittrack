@@ -1,0 +1,258 @@
+
+<div class="calculator-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">SAIGIRI FITTRACK</span>
+      <h1>Fitness Calculators</h1>
+      <p>11 dynamic fitness calculators based on your measurements.</p>
+    </div>
+    <span class="live-badge">Live Calculations</span>
+  </header>
+
+  <section class="panel">
+    <div class="section-heading">
+      <h2>Your Body Measurements</h2>
+      <p>Results update automatically as you enter values.</p>
+    </div>
+
+    @if (loading()) {
+      <p>Loading your saved profile...</p>
+    } @else {
+      <div class="input-grid">
+
+        <label>
+          Age (years)
+          <input
+            type="number"
+            min="18"
+            max="100"
+            placeholder="Enter age"
+            [ngModel]="age()"
+            (ngModelChange)="setAge($event)"
+          />
+        </label>
+
+        <label>
+          Sex (for formula)
+          <select
+            [ngModel]="sex()"
+            (ngModelChange)="sex.set($event)">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </label>
+
+        <label>
+          Height (cm)
+          <input
+            type="number"
+            min="100"
+            max="250"
+            placeholder="Enter height"
+            [ngModel]="height()"
+            (ngModelChange)="setHeight($event)"
+          />
+        </label>
+
+        <label>
+          Weight (kg)
+          <input
+            type="number"
+            min="25"
+            max="350"
+            step="0.1"
+            placeholder="Enter weight"
+            [ngModel]="weight()"
+            (ngModelChange)="setWeight($event)"
+          />
+        </label>
+
+        <label>
+          Waist (cm)
+          <input
+            type="number"
+            min="40"
+            max="250"
+            step="0.1"
+            placeholder="Enter waist"
+            [ngModel]="waist()"
+            (ngModelChange)="setWaist($event)"
+          />
+        </label>
+
+        <label>
+          Activity Level
+          <select
+            [ngModel]="activity()"
+            (ngModelChange)="activity.set(+$event)">
+            @for (level of activityLevels; track level.value) {
+              <option [ngValue]="level.value">
+                {{ level.label }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Fitness Goal
+          <select
+            [ngModel]="goal()"
+            (ngModelChange)="goal.set($event)">
+            @for (item of goals; track item.value) {
+              <option [value]="item.value">
+                {{ item.label }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="action-row">
+        <button class="save-btn"
+          [disabled]="!valid() || !waistValid() || saving()"
+          (click)="saveProfile()">
+          {{ saving() ? 'Saving...' : 'Save to Firebase' }}
+        </button>
+
+        <button class="reset-btn" (click)="reset()">
+          Reset Inputs
+        </button>
+      </div>
+
+      @if (message()) {
+        <p class="success-message" role="status">{{ message() }}</p>
+      }
+
+      @if (error()) {
+        <p class="error-message" role="alert">{{ error() }}</p>
+      }
+    }
+  </section>
+
+  @if (!loading()) {
+    @if (valid()) {
+
+      <div class="results-heading">
+        <h2>Your Live Results</h2>
+        <p>Calculated from your current inputs, not static values.</p>
+      </div>
+
+      <div class="results-grid">
+
+        <article class="result-card">
+          <span class="number">01</span>
+          <h3>Body Mass Index</h3>
+          <strong>{{ bmi() | number:'1.1-1' }}</strong>
+          <p>{{ bmiCategory() }}</p>
+        </article>
+
+        <article class="result-card">
+          <span class="number">02</span>
+          <h3>Healthy Weight Range</h3>
+          <strong>
+            {{ healthyWeight()!.min | number:'1.1-1' }}
+            –
+            {{ healthyWeight()!.max | number:'1.1-1' }}
+          </strong>
+          <p>kg · Adult BMI reference</p>
+        </article>
+
+        <article class="result-card">
+          <span class="number">03</span>
+          <h3>Basal Metabolic Rate</h3>
+          <strong>{{ bmr() | number:'1.0-0' }}</strong>
+          <p>kcal/day · Estimated resting energy</p>
+        </article>
+
+        <article class="result-card">
+          <span class="number">04</span>
+          <h3>Daily Energy Expenditure</h3>
+          <strong>{{ tdee() | number:'1.0-0' }}</strong>
+          <p>kcal/day · Estimated maintenance</p>
+        </article>
+
+        <article class="result-card highlight">
+          <span class="number">05</span>
+          <h3>Daily Calorie Goal</h3>
+          <strong>{{ calorieGoal() | number:'1.0-0' }}</strong>
+          <p>kcal/day · {{ goal() | titlecase }}</p>
+        </article>
+
+        <article class="result-card">
+          <span class="number">06</span>
+          <h3>Daily Protein Target</h3>
+          <strong>
+            {{ protein()!.min | number:'1.0-0' }}
+            –
+            {{ protein()!.max | number:'1.0-0' }}
+          </strong>
+          <p>grams/day · Resistance training range</p>
+        </article>
+
+        <article class="result-card">
+          <span class="number">07</span>
+          <h3>Estimated Body Fat</h3>
+          <strong>{{ bodyFat() | number:'1.1-1' }}%</strong>
+          <p>BMI-based estimate, not a body-fat measurement</p>
+        </article>
+
+        <article class="result-card">
+          <span class="number">08</span>
+          <h3>Estimated Lean Body Mass</h3>
+          <strong>{{ leanMass() | number:'1.1-1' }}</strong>
+          <p>kg · Derived from estimated body fat</p>
+        </article>
+
+        <article class="result-card">
+          <span class="number">09</span>
+          <h3>Estimated Fat Mass</h3>
+          <strong>{{ fatMass() | number:'1.1-1' }}</strong>
+          <p>kg · Derived from estimated body fat</p>
+        </article>
+
+        <article class="result-card">
+          <span class="number">10</span>
+          <h3>Waist-to-Height Ratio</h3>
+          @if (waistHeightRatio() !== null) {
+            <strong>
+              {{ waistHeightRatio() | number:'1.2-2' }}
+            </strong>
+            <p>{{ waistCategory() }}</p>
+          } @else {
+            <strong>—</strong>
+            <p>Enter a valid waist measurement</p>
+          }
+        </article>
+
+        <article class="result-card">
+          <span class="number">11</span>
+          <h3>Estimated Daily Water</h3>
+          <strong>
+            {{ water()!.min | number:'1.1-1' }}
+            –
+            {{ water()!.max | number:'1.1-1' }}
+          </strong>
+          <p>liters/day · Rough drinking-water guide</p>
+        </article>
+
+      </div>
+
+      <p class="disclaimer">
+        These calculations are estimates for adults. BMI is not a
+        direct measure of body fat, and the body-fat formula may be
+        inaccurate for muscular individuals. Calorie, protein and
+        water requirements vary by health, training and environment.
+      </p>
+
+    } @else {
+      <div class="empty-state">
+        <h2>Enter your measurements</h2>
+        <p>
+          Enter a valid age, height and weight to calculate your
+          personalized results instantly.
+        </p>
+      </div>
+    }
+  }
+</div>

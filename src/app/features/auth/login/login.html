@@ -1,0 +1,55 @@
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="logo">S</div>
+
+    <h1>Saigiri FitTrack</h1>
+    <p>Track your fitness journey, one day at a time.</p>
+
+    <h2>{{ registerMode ? 'Create Account' : 'Welcome Back' }}</h2>
+
+    <form (ngSubmit)="submit()">
+      <label for="email">Email Address</label>
+      <input
+        id="email"
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        autocomplete="email"
+        required
+        placeholder="you@example.com"
+      />
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        [attr.autocomplete]="registerMode ? 'new-password' : 'current-password'"
+        minlength="6"
+        required
+        placeholder="Enter your password"
+      />
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Please wait...' :
+          (registerMode ? 'Create Account' : 'Login') }}
+      </button>
+    </form>
+
+    <p class="switch">
+      {{ registerMode ? 'Already have an account?' :
+        "Don't have an account?" }}
+
+      <button type="button"
+        (click)="registerMode = !registerMode; error.set('')">
+        {{ registerMode ? 'Login' : 'Register' }}
+      </button>
+    </p>
+  </div>
+</div>

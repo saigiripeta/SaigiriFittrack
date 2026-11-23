@@ -1,0 +1,182 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  background: #f5f7fb;
+  color: #202938;
+}
+
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: #111827;
+  color: white;
+  padding: 26px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 45px;
+
+  h2 {
+    margin: 0;
+    font-size: 21px;
+  }
+
+  span {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #9ca3af;
+  }
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #22c55e;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #052e16;
+}
+
+.nav-heading {
+  font-size: 11px;
+  color: #9ca3af;
+  margin: 0 0 14px 10px;
+  letter-spacing: 1px;
+}
+
+nav {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px;
+  color: #d1d5db;
+  text-decoration: none;
+  border-radius: 9px;
+  transition: 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: #263548;
+  color: #4ade80;
+}
+
+.nav-icon {
+  width: 23px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 10px;
+  color: #9ca3af;
+  font-size: 13px;
+
+  strong {
+    color: #4ade80;
+  }
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 76px;
+  padding: 0 30px;
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #e5e7eb;
+
+  strong {
+    display: block;
+  }
+}
+
+.topbar-subtitle {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.profile {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: bold;
+}
+
+.menu-button {
+  display: none;
+  border: 0;
+  background: transparent;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.page-content {
+  padding: 30px;
+  flex: 1;
+}
+
+footer {
+  padding: 18px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    bottom: 0;
+    left: -270px;
+    transition: left 0.25s;
+  }
+
+  .sidebar.open {
+    left: 0;
+  }
+
+  .menu-button {
+    display: block;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .page-content {
+    padding: 18px;
+  }
+}

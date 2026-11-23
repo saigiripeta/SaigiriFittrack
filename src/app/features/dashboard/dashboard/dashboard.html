@@ -1,0 +1,57 @@
+
+<div class="dashboard">
+
+  <div class="welcome">
+    <div>
+      <h1>Welcome to Simply_Saigiri  FitTrack 👋</h1>
+      <p>Your fitness journey starts with consistency.</p>
+    </div>
+
+    <div class="date">
+      {{ today | date:'EEEE, dd MMMM yyyy' }}
+    </div>
+  </div>
+
+  <h2>Today's Overview</h2>
+
+  <div class="stats-grid">
+
+    @for (stat of stats; track stat.title) {
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>{{ stat.title }}</span>
+          <span class="stat-icon">{{ stat.icon }}</span>
+        </div>
+
+        <h2>{{ stat.value }}</h2>
+        <p>{{ stat.change }}</p>
+      </div>
+    }
+
+  </div>
+
+  <div class="section-grid">
+
+    <div class="panel">
+      <h2>Today's Activity</h2>
+      <p>Start tracking your daily fitness activity.</p>
+
+      <div class="empty-state">
+        <span>🏃</span>
+        <p>Your activity summary will appear here.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Workout Summary</h2>
+      <p>Monitor your training consistency.</p>
+
+      <div class="empty-state">
+        <span>💪</span>
+        <p>Your workout history will appear here.</p>
+      </div>
+    </div>
+
+  </div>
+
+</div>

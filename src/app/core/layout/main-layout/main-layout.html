@@ -1,0 +1,70 @@
+
+
+<div class="app-layout">
+
+  <aside class="sidebar" [class.open]="menuOpen">
+
+    <div class="brand">
+      <div class="brand-logo">S</div>
+      <div>
+        <h2>Saigiri</h2>
+        <span>FITTRACK</span>
+      </div>
+    </div>
+
+    <div class="nav-heading">MENU</div>
+
+    <nav>
+      @for (item of menuItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-link">
+
+          <span class="nav-icon">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <p>Stay consistent.</p>
+      <strong>Build your best self.</strong>
+    </div>
+
+    <button type="button" (click)="logout()">
+  Logout
+</button>
+
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <button
+        class="menu-button"
+        (click)="menuOpen = !menuOpen">
+        ☰
+      </button>
+
+      <div>
+        <strong>Simply_Saigiri  FitTrack</strong>
+        <span class="topbar-subtitle">Your fitness journey</span>
+      </div>
+
+      <div class="profile">S</div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet />
+    </section>
+
+    <footer>
+      © 2026 Saigiri. All Rights Reserved.
+    </footer>
+
+  </main>
+
+</div>
