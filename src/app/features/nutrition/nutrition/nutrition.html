@@ -1,1 +1,346 @@
-<p>nutrition works!</p>
+
+<div class="nutrition-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">SAIGIRI FITTRACK</span>
+      <h1>Nutrition Tracker</h1>
+      <p>Track your meals, calories and daily macros.</p>
+    </div>
+
+    <input
+      type="date"
+      aria-label="Food log date"
+      [ngModel]="selectedDate()"
+      [disabled]="saving() || deletingId() !== null"
+      (ngModelChange)="changeDate($event)"
+    />
+  </header>
+
+  @if (loading()) {
+    <p>Loading nutrition data...</p>
+  }
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <span>🔥 Calories Consumed</span>
+      <h2>{{ totals().calories | number:'1.0-0' }}</h2>
+      <small>kcal</small>
+    </div>
+
+    <div class="stat-card protein">
+      <span>💪 Protein</span>
+      <h2>{{ totals().protein | number:'1.1-1' }} g</h2>
+    </div>
+
+    <div class="stat-card carbs">
+      <span>🍚 Carbohydrates</span>
+      <h2>{{ totals().carbs | number:'1.1-1' }} g</h2>
+    </div>
+
+    <div class="stat-card fat">
+      <span>🥑 Fats</span>
+      <h2>{{ totals().fat | number:'1.1-1' }} g</h2>
+    </div>
+
+  </div>
+
+  <section class="panel">
+
+    <h2>Daily Nutrition Goals</h2>
+
+    @if (calorieTarget() !== null) {
+
+      <div class="goal-heading">
+        <strong>Calories</strong>
+        <span>
+          {{ totals().calories | number:'1.0-0' }}
+          /
+          {{ calorieTarget() | number:'1.0-0' }} kcal
+        </span>
+      </div>
+
+      <div class="progress-track">
+        <div
+          class="progress-fill calorie-fill"
+          [style.width.%]="calorieProgress()">
+        </div>
+      </div>
+
+      <p>
+        @if (remainingCalories()! >= 0) {
+          {{ remainingCalories() | number:'1.0-0' }}
+          kcal remaining
+        } @else {
+          {{ -remainingCalories()! | number:'1.0-0' }}
+          kcal above target
+        }
+      </p>
+
+      <div class="goal-heading">
+        <strong>Protein</strong>
+        <span>
+          {{ totals().protein | number:'1.0-0' }}
+          /
+          {{ proteinTarget() | number:'1.0-0' }} g
+        </span>
+      </div>
+
+      <div class="progress-track">
+        <div
+          class="progress-fill protein-fill"
+          [style.width.%]="proteinProgress()">
+        </div>
+      </div>
+
+    } @else {
+      <p>
+        Save your body measurements in the Calculators
+        page to receive personalized nutrition targets.
+      </p>
+    }
+
+  </section>
+
+  <section class="panel">
+
+    <h2>Add Food</h2>
+
+    <div class="mode-switch">
+
+      <button
+        [class.active]="!customMode()"
+        (click)="customMode.set(false)">
+        Food Library
+      </button>
+
+      <button
+        [class.active]="customMode()"
+        (click)="customMode.set(true)">
+        Custom Food
+      </button>
+
+    </div>
+
+    <div class="form-grid">
+
+      @if (!customMode()) {
+
+        <label>
+          Select Food
+          <select
+            [ngModel]="selectedFoodId()"
+            (ngModelChange)="selectedFoodId.set($event)">
+
+            <option value="">Choose food</option>
+
+            @for (food of foods; track food.id) {
+              <option [value]="food.id">
+                {{ food.name }}
+              </option>
+            }
+
+          </select>
+        </label>
+
+      } @else {
+
+        <label>
+          Food Name
+          <input
+            type="text"
+            placeholder="Enter food name"
+            [ngModel]="customName()"
+            (ngModelChange)="customName.set($event)"
+          />
+        </label>
+
+        <label>
+          Calories per 100 g
+          <input type="number" min="0"
+            [ngModel]="customCalories()"
+            (ngModelChange)="customCalories.set($event)"
+          />
+        </label>
+
+        <label>
+          Protein per 100 g
+          <input type="number" min="0" step="0.1"
+            [ngModel]="customProtein()"
+            (ngModelChange)="customProtein.set($event)"
+          />
+        </label>
+
+        <label>
+          Carbs per 100 g
+          <input type="number" min="0" step="0.1"
+            [ngModel]="customCarbs()"
+            (ngModelChange)="customCarbs.set($event)"
+          />
+        </label>
+
+        <label>
+          Fat per 100 g
+          <input type="number" min="0" step="0.1"
+            [ngModel]="customFat()"
+            (ngModelChange)="customFat.set($event)"
+          />
+        </label>
+
+      }
+
+      <label>
+        Quantity (grams)
+        <input
+          type="number"
+          min="1"
+          max="5000"
+          step="0.1"
+          [ngModel]="quantity()"
+          (ngModelChange)="quantity.set($event)"
+        />
+      </label>
+
+      <label>
+        Meal Type
+        <select
+          [ngModel]="selectedMeal()"
+          (ngModelChange)="selectedMeal.set($event)">
+
+          @for (meal of meals; track meal) {
+            <option [value]="meal">{{ meal }}</option>
+          }
+
+        </select>
+      </label>
+
+    </div>
+
+    @if (preview(); as result) {
+
+      <div class="preview-grid">
+
+        <div>
+          <small>Calories</small>
+          <strong>
+            {{ result.calories | number:'1.0-0' }} kcal
+          </strong>
+        </div>
+
+        <div>
+          <small>Protein</small>
+          <strong>
+            {{ result.protein | number:'1.1-1' }} g
+          </strong>
+        </div>
+
+        <div>
+          <small>Carbs</small>
+          <strong>
+            {{ result.carbs | number:'1.1-1' }} g
+          </strong>
+        </div>
+
+        <div>
+          <small>Fat</small>
+          <strong>
+            {{ result.fat | number:'1.1-1' }} g
+          </strong>
+        </div>
+
+      </div>
+    }
+
+    <button
+      class="primary-btn"
+      [disabled]="!preview() || saving() || loading()
+        || deletingId() !== null"
+      (click)="addFood()">
+
+      {{ saving() ? 'Saving...' : '+ Add Food' }}
+
+    </button>
+
+    @if (message()) {
+      <p class="success-message" role="status">
+        {{ message() }}
+      </p>
+    }
+
+    @if (error()) {
+      <p class="error-message" role="alert">
+        {{ error() }}
+      </p>
+    }
+
+  </section>
+
+  <section class="panel">
+
+    <h2>Daily Food History</h2>
+
+    @if (loading()) {
+      <p>Loading meals...</p>
+    } @else {
+
+      @for (meal of groupedMeals(); track meal.name) {
+
+        <div class="meal-section">
+
+          <div class="meal-heading">
+            <h3>{{ meal.name }}</h3>
+            <strong>
+              {{ meal.calories | number:'1.0-0' }} kcal
+            </strong>
+          </div>
+
+          @for (food of meal.foods; track food.id) {
+
+            <div class="food-row">
+
+              <div>
+                <strong>{{ food.foodName }}</strong>
+                <p>{{ food.quantity }} g</p>
+                <small>
+                  P: {{ food.protein | number:'1.1-1' }} g ·
+                  C: {{ food.carbs | number:'1.1-1' }} g ·
+                  F: {{ food.fat | number:'1.1-1' }} g
+                </small>
+              </div>
+
+              <div class="food-actions">
+
+                <strong>
+                  {{ food.calories | number:'1.0-0' }} kcal
+                </strong>
+
+                <button
+                  class="delete-btn"
+                  [disabled]="deletingId() !== null || saving()"
+                  (click)="removeFood(food.id!)">
+                  {{ deletingId() === food.id
+                    ? 'Removing...' : 'Remove' }}
+                </button>
+
+              </div>
+
+            </div>
+
+          } @empty {
+            <p class="empty">No food recorded.</p>
+          }
+
+        </div>
+      }
+    }
+
+  </section>
+
+  <p class="disclaimer">
+    Nutritional values are estimates. Use package labels
+    for greater accuracy and select the correct raw,
+    dry or cooked food weight.
+  </p>
+
+</div>
