@@ -1,4 +1,4 @@
-
+<!-- 
 <div class="dashboard">
 
   <div class="welcome">
@@ -53,5 +53,144 @@
     </div>
 
   </div>
+
+</div> -->
+
+
+<div class="dashboard">
+
+  <header class="dashboard-header">
+    <div>
+      <h1>Welcome, {{ userName() }}!</h1>
+      <p>Track your fitness journey and stay consistent.</p>
+    </div>
+
+    <button (click)="loadDashboard()"
+      [disabled]="loading()">
+      Refresh
+    </button>
+  </header>
+
+  @if (loading()) {
+    <div class="panel">Loading your fitness data...</div>
+  } @else if (error()) {
+    <div class="panel">{{ error() }}</div>
+  } @else {
+
+    @if (!profile()) {
+      <div class="panel">
+        <h2>Complete your fitness profile</h2>
+        <p>Enter your measurements to personalize your dashboard.</p>
+        <a routerLink="/calculators">Set Up Profile →</a>
+      </div>
+    }
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <span>⚖️ Current Weight</span>
+        <h2>{{ weight() ?? '—' }} kg</h2>
+        <small>Saved body weight</small>
+      </div>
+
+      <div class="stat-card">
+        <span>🔥 Daily Calorie Goal</span>
+        <h2>
+          {{ (calorieGoal() | number:'1.0-0') ?? '—' }}
+        </h2>
+        <small>kcal / day</small>
+      </div>
+
+      <div class="stat-card">
+        <span>📊 Body Mass Index</span>
+        <h2>{{ (bmi() | number:'1.1-1') ?? '—' }}</h2>
+        <small>Current BMI</small>
+      </div>
+
+      <div class="stat-card">
+        <span>🥗 Daily Protein</span>
+
+        @if (protein(); as target) {
+          <h2>
+            {{ target.min | number:'1.0-0' }} -
+            {{ target.max | number:'1.0-0' }} g
+          </h2>
+        } @else {
+          <h2>—</h2>
+        }
+
+        <small>Recommended training range</small>
+      </div>
+
+      <div class="stat-card">
+        <span>🏋️ Total Workouts</span>
+        <h2>{{ totalWorkouts() }}</h2>
+        <small>Recorded sessions</small>
+      </div>
+
+      <div class="stat-card">
+        <span>🎯 Fitness Goal</span>
+        <h2>{{ fitnessGoal() }}</h2>
+        <small>Current objective</small>
+      </div>
+
+      <div class="stat-card">
+        <span>⏱️ Training Time</span>
+        <h2>{{ totalMinutes() }} min</h2>
+        <small>Total recorded duration</small>
+      </div>
+
+      <div class="stat-card">
+        <span>💪 Training Volume</span>
+        <h2>{{ totalVolume() | number:'1.0-0' }} kg</h2>
+        <small>Total logged lifting volume</small>
+      </div>
+
+    </div>
+
+    <section class="panel">
+      <h2>Quick Actions</h2>
+
+      <div class="quick-actions">
+        <a routerLink="/calculators">Update Measurements</a>
+        <a routerLink="/workouts">Log Workout</a>
+        <a routerLink="/nutrition">Track Nutrition</a>
+        <a routerLink="/progress">View Progress</a>
+      </div>
+    </section>
+
+    <section class="panel">
+
+      <h2>Recent Workouts</h2>
+
+      @for (workout of recentWorkouts(); track workout.id) {
+
+        <div class="workout-row">
+          <div>
+            <strong>{{ workout.date }}</strong>
+            <p>{{ workout.exercises.length }} exercises</p>
+          </div>
+
+          <div>
+            {{ workout.durationMinutes }} min
+          </div>
+
+          <div>
+            {{ workoutVolume(workout) | number:'1.0-0' }} kg
+          </div>
+        </div>
+
+      } @empty {
+        <p>No workouts recorded yet.</p>
+        <a routerLink="/workouts">Start your first workout →</a>
+      }
+
+    </section>
+
+  }
+
+  <footer>
+    © 2026 Saigiri. All Rights Reserved.
+  </footer>
 
 </div>
