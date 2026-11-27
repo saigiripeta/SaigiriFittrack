@@ -1,1 +1,838 @@
-<p>progress works!</p>
+
+<div class="progress-page">
+
+  <!-- HEADER -->
+
+  <header class="page-header">
+
+    <div>
+
+      <span class="eyebrow">
+        SAIGIRI FITTRACK
+      </span>
+
+      <h1>Body Progress</h1>
+
+      <p>
+        Track your measurements, monitor your
+        transformation and achieve your fitness goals.
+      </p>
+
+    </div>
+
+    <button
+      class="secondary-btn"
+      [disabled]="loading() || saving()"
+      (click)="loadProgress()">
+
+      {{ loading() ? 'Loading...' : '↻ Refresh' }}
+
+    </button>
+
+  </header>
+
+  <!-- MESSAGES -->
+
+  @if (message()) {
+
+    <div class="success-message" role="status">
+
+      {{ message() }}
+
+    </div>
+
+  }
+
+  @if (error()) {
+
+    <div class="error-message" role="alert">
+
+      {{ error() }}
+
+    </div>
+
+  }
+
+  <!-- SUMMARY CARDS -->
+
+  <section class="summary-grid">
+
+    <article class="summary-card">
+
+      <span class="card-icon">⚖️</span>
+
+      <span class="card-label">
+        Current Weight
+      </span>
+
+      <h2>
+
+        @if (currentWeight() !== null) {
+
+          {{ currentWeight() | number:'1.1-1' }}
+
+          <small>kg</small>
+
+        } @else {
+
+          --
+
+        }
+
+      </h2>
+
+      <p>Current fitness profile</p>
+
+    </article>
+
+    <article class="summary-card">
+
+      <span class="card-icon">📊</span>
+
+      <span class="card-label">
+        Current BMI
+      </span>
+
+      <h2>
+
+        {{ currentBMI() === null
+          ? '--'
+          : (currentBMI() | number:'1.1-1') }}
+
+      </h2>
+
+      <p>Body Mass Index</p>
+
+    </article>
+
+    <article class="summary-card">
+
+      <span class="card-icon">📈</span>
+
+      <span class="card-label">
+        Weight Change
+      </span>
+
+      <h2>
+
+        @if (weightChange() !== null) {
+
+          {{ weightChange()! > 0 ? '+' : '' }}
+
+          {{ weightChange() | number:'1.1-1' }}
+
+          <small>kg</small>
+
+        } @else {
+
+          --
+
+        }
+
+      </h2>
+
+      <p>Since first measurement</p>
+
+    </article>
+
+    <article class="summary-card">
+
+      <span class="card-icon">🎯</span>
+
+      <span class="card-label">
+        Target Weight
+      </span>
+
+      <h2>
+
+        @if (savedTargetWeight() !== null) {
+
+          {{ savedTargetWeight() | number:'1.1-1' }}
+
+          <small>kg</small>
+
+        } @else {
+
+          --
+
+        }
+
+      </h2>
+
+      <p>Your personal fitness goal</p>
+
+    </article>
+
+  </section>
+
+  <!-- WEIGHT GOAL -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>🎯 Weight Goal</h2>
+
+      <p>Set your target and track your progress.</p>
+
+    </div>
+
+    <div class="goal-form">
+
+      <label>
+
+        Target Weight (kg)
+
+        <input
+          type="number"
+          min="25"
+          max="350"
+          step="0.1"
+          placeholder="Enter target weight"
+          [ngModel]="targetWeight()"
+          (ngModelChange)="targetWeight.set($event)"
+          [disabled]="savingGoal() || loading()"
+        />
+
+      </label>
+
+      <button
+        class="primary-btn"
+        [disabled]="
+          !validGoal() ||
+          savingGoal() ||
+          loading()
+        "
+        (click)="saveGoal()">
+
+        {{ savingGoal() ? 'Saving...' : 'Save Goal' }}
+
+      </button>
+
+    </div>
+
+    @if (
+      savedTargetWeight() !== null &&
+      firstRecord() &&
+      currentWeight() !== null
+    ) {
+
+      <div class="goal-progress">
+
+        <div class="progress-heading">
+
+          <strong>Goal Progress</strong>
+
+          <strong class="accent">
+
+            {{ goalProgress() | number:'1.0-0' }}%
+
+          </strong>
+
+        </div>
+
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-label="Weight goal progress"
+          [attr.aria-valuenow]="goalProgress()"
+          aria-valuemin="0"
+          aria-valuemax="100">
+
+          <div
+            class="progress-fill"
+            [style.width.%]="goalProgress()">
+
+          </div>
+
+        </div>
+
+        <div class="progress-labels">
+
+          <span>
+
+            Start:
+            {{ firstRecord().weight }} kg
+
+          </span>
+
+          <span>
+
+            Target:
+            {{ savedTargetWeight() }} kg
+
+          </span>
+
+        </div>
+
+        @if (goalReached()) {
+
+          <div class="goal-message">
+
+            🎉 Your weight goal has been reached!
+
+          </div>
+
+        } @else {
+
+          <p class="muted">
+
+            {{ remainingWeight() | number:'1.1-1' }}
+
+            kg remaining to reach your target.
+
+          </p>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <p class="muted">
+
+        Add a body measurement and set a target
+        weight to view your goal progress.
+
+      </p>
+
+    }
+
+  </section>
+
+  <!-- PROGRESS CHART -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>📈 Progress Analytics</h2>
+
+      <p>Visualize your fitness transformation.</p>
+
+    </div>
+
+    <div class="chart-controls">
+
+      <label>
+
+        Measurement Type
+
+        <select
+          [ngModel]="metric()"
+          (ngModelChange)="metric.set($event)">
+
+          @for (item of metrics; track item.value) {
+
+            <option [ngValue]="item.value">
+
+              {{ item.label }}
+
+            </option>
+
+          }
+
+        </select>
+
+      </label>
+
+      <div class="period-options">
+
+        @for (item of periods; track item.value) {
+
+          <button
+            class="period-btn"
+            [class.active]="period() === item.value"
+            [attr.aria-pressed]="period() === item.value"
+            (click)="period.set(item.value)">
+
+            {{ item.label }}
+
+          </button>
+
+        }
+
+      </div>
+
+    </div>
+
+    <div class="chart-container">
+
+      <canvas
+        #progressChart
+        aria-label="Body measurement progress chart"
+        role="img">
+
+      </canvas>
+
+    </div>
+
+    @if (!loading() && chartRecords().length === 0) {
+
+      <div class="empty-state">
+
+        No measurements available for this period.
+
+      </div>
+
+    }
+
+    <p class="muted">
+
+      {{ chartRecords().length }}
+
+      measurement records in selected period.
+
+    </p>
+
+  </section>
+
+  <!-- MEASUREMENT FORM -->
+
+  <section class="panel" id="measurement-form">
+
+    <div class="section-heading">
+
+      <h2>
+
+        {{ editingId()
+          ? '✏️ Edit Measurement'
+          : '➕ Add Body Measurement' }}
+
+      </h2>
+
+      <p>
+        Record your body measurements regularly.
+      </p>
+
+    </div>
+
+    <fieldset
+      [disabled]="
+        saving() ||
+        loading() ||
+        deletingId() !== null
+      ">
+
+      <div class="form-grid">
+
+        <label>
+
+          Measurement Date
+
+          <input
+            type="date"
+            [max]="today()"
+            [ngModel]="date()"
+            (ngModelChange)="
+              formDirty.set(true);
+              date.set($event)
+            "
+          />
+
+        </label>
+
+        <label>
+
+          Weight (kg) *
+
+          <input
+            type="number"
+            min="25"
+            max="350"
+            step="0.1"
+            placeholder="Enter weight"
+            [ngModel]="weight()"
+            (ngModelChange)="
+              formDirty.set(true);
+              weight.set($event)
+            "
+          />
+
+        </label>
+
+        <label>
+
+          Height (cm) *
+
+          <input
+            type="number"
+            min="100"
+            max="250"
+            step="0.1"
+            placeholder="Enter height"
+            [ngModel]="height()"
+            (ngModelChange)="
+              formDirty.set(true);
+              height.set($event)
+            "
+          />
+
+        </label>
+
+      </div>
+
+      <h3 class="sub-heading">
+        Body Measurements (Optional)
+      </h3>
+
+      <div class="form-grid">
+
+        @for (
+          field of measurementFields;
+          track field.key
+        ) {
+
+          <label>
+
+            {{ field.label }} (cm)
+
+            <input
+              type="number"
+              min="1"
+              max="300"
+              step="0.1"
+              [placeholder]="'Enter ' + field.label"
+              [ngModel]="getMeasurement(field.key)"
+              (ngModelChange)="
+                setMeasurement(field.key, $event)
+              "
+            />
+
+          </label>
+
+        }
+
+      </div>
+
+      <!-- LIVE CALCULATIONS -->
+
+      <div class="calculation-grid">
+
+        <div class="calculation-card">
+
+          <span>Estimated BMI</span>
+
+          <strong>
+
+            {{ bmi() === null
+              ? '--'
+              : (bmi() | number:'1.1-1') }}
+
+          </strong>
+
+          <small>{{ bmiCategory() }}</small>
+
+        </div>
+
+        <div class="calculation-card">
+
+          <span>Estimated Body Fat</span>
+
+          <strong>
+
+            @if (bodyFat() !== null) {
+
+              {{ bodyFat() | number:'1.1-1' }}%
+
+            } @else {
+
+              --
+
+            }
+
+          </strong>
+
+          <small>
+
+            {{ profile()
+              ? 'BMI-based estimate'
+              : 'Complete your fitness profile' }}
+
+          </small>
+
+        </div>
+
+      </div>
+
+      <label class="notes-label">
+
+        Notes
+
+        <textarea
+          rows="4"
+          maxlength="1000"
+          placeholder="Write about your fitness progress..."
+          [ngModel]="notes()"
+          (ngModelChange)="
+            formDirty.set(true);
+            notes.set($event)
+          ">
+
+        </textarea>
+
+      </label>
+
+      <div class="form-actions">
+
+        <button
+          class="primary-btn"
+          [disabled]="
+            !validMeasurement() ||
+            saving() ||
+            loading()
+          "
+          (click)="saveMeasurement()">
+
+          {{ saving()
+            ? 'Saving...'
+            : editingId()
+              ? 'Update Measurement'
+              : 'Save Measurement' }}
+
+        </button>
+
+        <button
+          class="secondary-btn"
+          (click)="resetForm()">
+
+          {{ editingId() ? 'Cancel Edit' : 'Reset' }}
+
+        </button>
+
+      </div>
+
+    </fieldset>
+
+  </section>
+
+  <!-- LATEST MEASUREMENTS -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>📏 Latest Body Measurements</h2>
+
+      @if (latest()) {
+
+        <p>Recorded on {{ latest()?.date }}</p>
+
+      }
+
+    </div>
+
+    @if (latest(); as record) {
+
+      <div class="measurement-grid">
+
+        @for (
+          field of measurementFields;
+          track field.key
+        ) {
+
+          <div class="measurement-card">
+
+            <span>{{ field.label }}</span>
+
+            <strong>
+
+              @if (record[field.key] != null) {
+
+                {{ record[field.key] | number:'1.1-1' }}
+
+                <small>cm</small>
+
+              } @else {
+
+                --
+
+              }
+
+            </strong>
+
+          </div>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <div class="empty-state">
+
+        No body measurements recorded yet.
+
+      </div>
+
+    }
+
+  </section>
+
+  <!-- HISTORY -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>📋 Measurement History</h2>
+
+      <p>{{ records().length }} total records</p>
+
+    </div>
+
+    @if (loading()) {
+
+      <div class="empty-state">
+
+        Loading measurement history...
+
+      </div>
+
+    } @else if (history().length === 0) {
+
+      <div class="empty-state">
+
+        Start tracking by adding your first measurement.
+
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Date</th>
+
+              <th>Weight</th>
+
+              <th>BMI</th>
+
+              <th>Body Fat</th>
+
+              <th>Waist</th>
+
+              <th>Actions</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (
+              record of history();
+              track record.id ?? record.date
+            ) {
+
+              <tr>
+
+                <td>{{ record.date }}</td>
+
+                <td>
+
+                  {{ record.weight | number:'1.1-1' }} kg
+
+                </td>
+
+                <td>
+
+                  {{ record.bmi | number:'1.1-1' }}
+
+                </td>
+
+                <td>
+
+                  {{ record.bodyFat == null
+                    ? '--'
+                    : (record.bodyFat | number:'1.1-1') + '%' }}
+
+                </td>
+
+                <td>
+
+                  {{ record.waist == null
+                    ? '--'
+                    : record.waist + ' cm' }}
+
+                </td>
+
+                <td>
+
+                  <div class="table-actions">
+
+                    <button
+                      class="edit-btn"
+                      [disabled]="
+                        saving() ||
+                        deletingId() !== null
+                      "
+                      (click)="editMeasurement(record)">
+
+                      Edit
+
+                    </button>
+
+                    <button
+                      class="delete-btn"
+                      [disabled]="
+                        saving() ||
+                        deletingId() !== null
+                      "
+                      (click)="deleteMeasurement(record)">
+
+                      {{ deletingId() === record.id
+                        ? 'Deleting...'
+                        : 'Delete' }}
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+              @if (record.notes) {
+
+                <tr class="notes-row">
+
+                  <td colspan="6">
+
+                    Notes: {{ record.notes }}
+
+                  </td>
+
+                </tr>
+
+              }
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </section>
+
+  <footer>
+
+    <p>
+      BMI and body fat values are estimates,
+      not medical diagnoses.
+    </p>
+
+    © 2026 Saigiri. All Rights Reserved.
+
+  </footer>
+
+</div>

@@ -1,1 +1,640 @@
-<p>settings works!</p>
+
+<div class="settings-page">
+
+  <header class="page-header">
+
+    <span class="eyebrow">SAIGIRI FITTRACK</span>
+
+    <h1>Settings</h1>
+
+    <p>Manage your profile and personalize your experience.</p>
+
+  </header>
+
+  @if (message()) {
+
+    <div class="success-message" role="status">
+      {{ message() }}
+    </div>
+
+  }
+
+  @if (error()) {
+
+    <div class="error-message" role="alert">
+      {{ error() }}
+    </div>
+
+  }
+
+  @if (settingsService.error()) {
+
+    <div class="error-message">
+      {{ settingsService.error() }}
+    </div>
+
+  }
+
+  @if (profileService.error()) {
+
+    <div class="error-message">
+      {{ profileService.error() }}
+    </div>
+
+  }
+
+  <!-- ACCOUNT PROFILE -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>👤 Account Profile</h2>
+
+      <p>Manage your personal account information.</p>
+
+    </div>
+
+    <div class="profile-header">
+
+      <div class="avatar">
+        {{ avatar() }}
+      </div>
+
+      <div>
+
+        <h3>{{ displayName() || 'FitTrack User' }}</h3>
+
+        <p>{{ email() }}</p>
+
+      </div>
+
+    </div>
+
+    <fieldset [disabled]="savingAccount()">
+
+      <div class="form-grid">
+
+        <label>
+
+          Display Name
+
+          <input
+            type="text"
+            maxlength="80"
+            placeholder="Enter your name"
+            [ngModel]="displayName()"
+            (ngModelChange)="
+              accountDirty.set(true);
+              displayName.set($event)
+            "
+          />
+
+        </label>
+
+        <label>
+
+          Email Address
+
+          <input
+            type="email"
+            [value]="email()"
+            readonly
+          />
+
+        </label>
+
+      </div>
+
+      <p class="helper-text">
+        Your email address is managed by Firebase
+        Authentication.
+      </p>
+
+      <button
+        class="primary-btn"
+        [disabled]="savingAccount() || !displayName().trim()"
+        (click)="saveAccount()">
+
+        {{ savingAccount()
+          ? 'Saving...'
+          : 'Save Account' }}
+
+      </button>
+
+    </fieldset>
+
+  </section>
+
+  <!-- APPEARANCE -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>🎨 Appearance</h2>
+
+      <p>Choose your preferred application theme.</p>
+
+    </div>
+
+    <div class="theme-grid">
+
+      @for (theme of themes; track theme.value) {
+
+        <button
+          class="theme-card"
+          [class.selected]="
+            themeService.theme() === theme.value
+          "
+          [attr.aria-pressed]="
+            themeService.theme() === theme.value
+          "
+          [disabled]="
+            savingPreferences() ||
+            settingsService.loading()
+          "
+          (click)="changeTheme(theme.value)">
+
+          <div
+            class="theme-preview"
+            [class.dark-preview]="theme.value === 'dark'"
+            [class.system-preview]="theme.value === 'system'">
+
+            <div class="preview-sidebar"></div>
+
+            <div class="preview-content">
+
+              <div class="preview-line"></div>
+
+              <div class="preview-cards">
+                <span></span>
+                <span></span>
+              </div>
+
+              <div class="preview-chart"></div>
+
+            </div>
+
+          </div>
+
+          <strong>
+            {{ theme.icon }} {{ theme.label }}
+          </strong>
+
+          <small>{{ theme.description }}</small>
+
+          @if (themeService.theme() === theme.value) {
+
+            <span class="selected-label">
+              ✓ Selected
+            </span>
+
+          }
+
+        </button>
+
+      }
+
+    </div>
+
+    <div class="info-box">
+
+      Current appearance:
+
+      <strong>
+        {{ themeService.effectiveTheme() | titlecase }}
+      </strong>
+
+    </div>
+
+  </section>
+
+  <!-- FITNESS PROFILE -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>💪 Fitness Profile</h2>
+
+      <p>
+        These details are shared across your fitness modules.
+      </p>
+
+    </div>
+
+    @if (profileService.loading()) {
+
+      <p>Loading fitness profile...</p>
+
+    }
+
+    <fieldset
+      [disabled]="
+        savingProfile() ||
+        profileService.loading()
+      ">
+
+      <div class="form-grid">
+
+        <label>
+
+          Age
+
+          <input
+            type="number"
+            min="18"
+            max="100"
+            placeholder="Enter age"
+            [ngModel]="age()"
+            (ngModelChange)="
+              profileDirty.set(true);
+              age.set($event)
+            "
+          />
+
+        </label>
+
+        <label>
+
+          Sex used for fitness calculations
+
+          <select
+            [ngModel]="sex()"
+            (ngModelChange)="
+              profileDirty.set(true);
+              sex.set($event)
+            ">
+
+            <option value="male">Male</option>
+
+            <option value="female">Female</option>
+
+          </select>
+
+        </label>
+
+        <label>
+
+          Height (cm)
+
+          <input
+            type="number"
+            min="100"
+            max="250"
+            step="0.1"
+            placeholder="Enter height"
+            [ngModel]="height()"
+            (ngModelChange)="
+              profileDirty.set(true);
+              height.set($event)
+            "
+          />
+
+        </label>
+
+        <label>
+
+          Weight (kg)
+
+          <input
+            type="number"
+            min="25"
+            max="350"
+            step="0.1"
+            placeholder="Enter weight"
+            [ngModel]="weight()"
+            (ngModelChange)="
+              profileDirty.set(true);
+              weight.set($event)
+            "
+          />
+
+        </label>
+
+        <label>
+
+          Waist (cm) — Optional
+
+          <input
+            type="number"
+            min="40"
+            max="250"
+            step="0.1"
+            placeholder="Enter waist measurement"
+            [ngModel]="waist()"
+            (ngModelChange)="
+              profileDirty.set(true);
+              waist.set($event)
+            "
+          />
+
+        </label>
+
+        <label>
+
+          Activity Level
+
+          <select
+            [ngModel]="activity()"
+            (ngModelChange)="
+              profileDirty.set(true);
+              activity.set($event)
+            ">
+
+            @for (
+              level of activityLevels;
+              track level.value
+            ) {
+
+              <option [ngValue]="level.value">
+                {{ level.label }}
+              </option>
+
+            }
+
+          </select>
+
+        </label>
+
+      </div>
+
+      <h3>Fitness Goal</h3>
+
+      <div class="goal-grid">
+
+        <button
+          class="goal-card"
+          [class.selected]="goal() === 'cut'"
+          [attr.aria-pressed]="goal() === 'cut'"
+          (click)="
+            profileDirty.set(true);
+            goal.set('cut')
+          ">
+
+          <span>🔥</span>
+
+          <strong>Fat Loss</strong>
+
+          <small>Calorie deficit</small>
+
+        </button>
+
+        <button
+          class="goal-card"
+          [class.selected]="goal() === 'maintain'"
+          [attr.aria-pressed]="goal() === 'maintain'"
+          (click)="
+            profileDirty.set(true);
+            goal.set('maintain')
+          ">
+
+          <span>⚖️</span>
+
+          <strong>Maintain</strong>
+
+          <small>Weight maintenance</small>
+
+        </button>
+
+        <button
+          class="goal-card"
+          [class.selected]="goal() === 'bulk'"
+          [attr.aria-pressed]="goal() === 'bulk'"
+          (click)="
+            profileDirty.set(true);
+            goal.set('bulk')
+          ">
+
+          <span>💪</span>
+
+          <strong>Muscle Gain</strong>
+
+          <small>Calorie surplus</small>
+
+        </button>
+
+      </div>
+
+      @if (previewBMI() !== null) {
+
+        <div class="bmi-preview">
+
+          <span>Estimated BMI</span>
+
+          <strong>
+            {{ previewBMI() | number:'1.1-1' }}
+          </strong>
+
+        </div>
+
+      }
+
+      <div class="form-actions">
+
+        <button
+          class="primary-btn"
+          [disabled]="
+            !validProfile() ||
+            savingProfile() ||
+            profileService.loading()
+          "
+          (click)="saveFitnessProfile()">
+
+          {{ savingProfile()
+            ? 'Saving...'
+            : 'Save Fitness Profile' }}
+
+        </button>
+
+        <button
+          class="secondary-btn"
+          (click)="resetFitnessForm()">
+
+          Reset Changes
+
+        </button>
+
+      </div>
+
+    </fieldset>
+
+  </section>
+
+  <!-- WORKOUT PREFERENCES -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>🏋️ Workout Preferences</h2>
+
+      <p>Customize your default workout settings.</p>
+
+    </div>
+
+    <fieldset
+      [disabled]="
+        savingPreferences() ||
+        settingsService.loading()
+      ">
+
+      <label>Default Rest Timer</label>
+
+      <div class="rest-options">
+
+        @for (seconds of restOptions; track seconds) {
+
+          <button
+            class="rest-option"
+            [class.selected]="
+              defaultRestSeconds() === seconds
+            "
+            (click)="
+              preferencesDirty.set(true);
+              defaultRestSeconds.set(seconds)
+            ">
+
+            {{ seconds }}s
+
+          </button>
+
+        }
+
+      </div>
+
+      <label>
+
+        Custom Rest Duration (seconds)
+
+        <input
+          type="number"
+          min="5"
+          max="1800"
+          [ngModel]="defaultRestSeconds()"
+          (ngModelChange)="
+            preferencesDirty.set(true);
+            defaultRestSeconds.set($event)
+          "
+        />
+
+      </label>
+
+      <div class="preference-row">
+
+        <div>
+
+          <strong>Automatic Rest Timer</strong>
+
+          <p>
+            Start the rest timer automatically
+            after completing a set.
+          </p>
+
+        </div>
+
+        <label class="switch">
+
+          <input
+            type="checkbox"
+            aria-label="Automatic rest timer"
+            [ngModel]="autoRestTimer()"
+            (ngModelChange)="
+              preferencesDirty.set(true);
+              autoRestTimer.set($event)
+            "
+          />
+
+          <span class="slider"></span>
+
+        </label>
+
+      </div>
+
+      <button
+        class="primary-btn"
+        [disabled]="
+          !validPreferences() ||
+          savingPreferences() ||
+          settingsService.loading()
+        "
+        (click)="saveWorkoutPreferences()">
+
+        {{ savingPreferences()
+          ? 'Saving...'
+          : 'Save Workout Preferences' }}
+
+      </button>
+
+    </fieldset>
+
+  </section>
+
+  <!-- ABOUT -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>About Application</h2>
+
+    </div>
+
+    <div class="about-row">
+      <span>Application</span>
+      <strong>Saigiri FitTrack</strong>
+    </div>
+
+    <div class="about-row">
+      <span>Technology</span>
+      <strong>Angular + Firebase</strong>
+    </div>
+
+    <div class="about-row">
+      <span>Data Storage</span>
+      <strong>Cloud Firestore</strong>
+    </div>
+
+    <div class="about-row">
+      <span>Hosting</span>
+      <strong>Vercel</strong>
+    </div>
+
+  </section>
+
+  <!-- LOGOUT -->
+
+  <section class="panel">
+
+    <div class="section-heading">
+
+      <h2>Account Actions</h2>
+
+      <p>Sign out from your current session.</p>
+
+    </div>
+
+    <button
+      class="logout-btn"
+      [disabled]="
+        loggingOut() ||
+        savingAccount() ||
+        savingProfile() ||
+        savingPreferences()
+      "
+      (click)="logout()">
+
+      {{ loggingOut()
+        ? 'Logging out...'
+        : 'Logout' }}
+
+    </button>
+
+  </section>
+
+  <footer>
+    © 2026 Saigiri. All Rights Reserved.
+  </footer>
+
+</div>

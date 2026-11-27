@@ -29,6 +29,10 @@ import {
   WorkoutSuggestion
 } from '../../../core/models/workout.model';
 
+import { effect } from '@angular/core';
+
+import { SettingsService } from '../../../core/services/settings.service';
+
 import {
   WorkoutService
 } from '../../../core/services/workout.service';
@@ -65,6 +69,8 @@ export class Workouts
 
   private viewReady = false;
   private destroyed = false;
+
+  private settingsService = inject(SettingsService);
 
   // Application state
 
@@ -107,6 +113,34 @@ export class Workouts
         exercise.muscleGroup === this.selectedMuscle()
     )
   );
+
+
+constructor() {
+
+  effect(() => {
+
+    const preferences =
+      this.settingsService.settings();
+
+    if (this.settingsService.loading()) return;
+
+    this.autoRest.set(
+      preferences.autoRestTimer
+    );
+
+    // Do not interrupt an active rest timer
+
+    if (!this.restRunning()) {
+
+      this.setRestDuration(
+        preferences.defaultRestSeconds
+      );
+    }
+
+  });
+
+}
+
 
   // Stopwatch state
 
