@@ -1,1 +1,151 @@
-/* You can add global styles to this file, and also import other style files */
+
+/* LIGHT MODE */
+
+:root,
+html[data-theme='light'] {
+
+  --bg-color: #f8fafc;
+  --background-color: #f8fafc;
+
+  --card-bg: #ffffff;
+  --sidebar-bg: #ffffff;
+  --header-bg: #ffffff;
+
+  --text-color: #1e293b;
+  --muted-text: #64748b;
+  --secondary-text: #64748b;
+
+  --border-color: #e2e8f0;
+
+  --input-bg: #ffffff;
+  --hover-bg: #f1f5f9;
+  --table-header-bg: #f1f5f9;
+
+  --primary-color: #16a34a;
+  --primary-hover: #15803d;
+  --primary-text: #ffffff;
+
+  --success-bg: #dcfce7;
+  --success-text: #166534;
+
+  --danger-bg: #fee2e2;
+  --danger-text: #b91c1c;
+
+  --info-bg: #dbeafe;
+  --info-text: #1d4ed8;
+
+  --progress-bg: #e2e8f0;
+
+  --chart-text: #64748b;
+  --chart-grid: #e2e8f0;
+
+  --card-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.05);
+
+}
+
+/* DARK MODE */
+
+html[data-theme='dark'] {
+
+  --bg-color: #0f172a;
+  --background-color: #0f172a;
+
+  --card-bg: #1e293b;
+  --sidebar-bg: #111827;
+  --header-bg: #1e293b;
+
+  --text-color: #f1f5f9;
+  --muted-text: #94a3b8;
+  --secondary-text: #94a3b8;
+
+  --border-color: #334155;
+
+  --input-bg: #0f172a;
+  --hover-bg: #334155;
+  --table-header-bg: #273449;
+
+  --primary-color: #4ade80;
+  --primary-hover: #22c55e;
+  --primary-text: #052e16;
+
+  --success-bg: #14532d;
+  --success-text: #bbf7d0;
+
+  --danger-bg: #450a0a;
+  --danger-text: #fca5a5;
+
+  --info-bg: #172554;
+  --info-text: #93c5fd;
+
+  --progress-bg: #334155;
+
+  --chart-text: #94a3b8;
+  --chart-grid: #334155;
+
+  --card-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.2);
+
+}
+
+/* GLOBAL STYLES */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+
+  margin: 0;
+
+  min-height: 100%;
+
+  background: var(--bg-color);
+
+  color: var(--text-color);
+
+}
+
+body {
+
+  font-family:
+    'Inter',
+    'Segoe UI',
+    Arial,
+    sans-serif;
+
+}
+
+input,
+select,
+textarea {
+
+  background: var(--input-bg);
+
+  color: var(--text-color);
+
+  border-color: var(--border-color);
+
+}
+
+input::placeholder,
+textarea::placeholder {
+
+  color: var(--muted-text);
+
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 10px;
+}
